@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rose-estetica-pwa-v33';
+const CACHE_NAME = 'rose-estetica-pwa-v34';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Para navegacao HTML (index.html), usar Stale-While-Revalidate para abertura instantanea
+  // Para navegacao HTML (index.html), usar Network-First com fallback para cache (virada imediata de versao)
   const isHtml = event.request.mode === 'navigate' || 
                  (event.request.headers.get('accept') && event.request.headers.get('accept').includes('text/html')) ||
                  url.endsWith('/index.html') ||
@@ -44,18 +44,14 @@ self.addEventListener('fetch', event => {
   if (isHtml) {
     event.respondWith(
       caches.open(CACHE_NAME).then(cache => {
-        return cache.match(event.request).then(cached => {
-          const networkPromise = fetch(event.request)
-            .then(response => {
-              if (response && response.status === 200) {
-                cache.put(event.request, response.clone());
-              }
-              return response;
-            })
-            .catch(() => cached || caches.match('./index.html'));
-          event.waitUntil(networkPromise);
-          return cached || networkPromise;
-        });
+        return fetch(event.request)
+          .then(response => {
+            if (response && response.status === 200) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cache.match(event.request).then(cached => cached || caches.match('./index.html')));
       })
     );
     return;

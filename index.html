@@ -372,13 +372,6 @@
         Para digitar comandas e consultar o caixa, digite seu PIN de acesso:
       </p>
 
-      <div style="text-align: left; margin-bottom: 14px;">
-        <label for="loginInicialProf" style="font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; display: block;">Identificar como (Opcional):</label>
-        <select id="loginInicialProf" style="width: 100%; padding: 10px 12px; border: 1px solid var(--gray-border); border-radius: 8px; font-size: 14px; background: #fff;">
-          <option value="AUTO">&#128273; Identificação Automática pelo PIN</option>
-        </select>
-      </div>
-
       <div style="text-align: left; margin-bottom: 16px;">
         <label for="inputPinLoginInicial" style="font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; display: block;">Senha / PIN de Acesso:</label>
         <input type="password" id="inputPinLoginInicial" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 26px; text-align: center; letter-spacing: 8px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; outline: none; box-sizing: border-box;" onkeydown="if(event.key==='Enter') confirmarLoginInicial()">
@@ -471,11 +464,6 @@
           <div class="form-group" style="margin-bottom: 0;">
             <label style="font-size: 11px; margin-bottom: 2px;">Profissional:</label>
             <select id="selProfissional" onchange="renderizarChipsServicos(this.value)" style="padding: 8px 10px; font-size: 14px;">
-              <option value="Paula">Paula</option>
-              <option value="Taty">Taty</option>
-              <option value="Fabiana">Fabiana</option>
-              <option value="Mariana">Mariana</option>
-              <option value="Rose">Rose</option>
             </select>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
@@ -664,11 +652,6 @@
         <div class="form-group" style="text-align: left; margin-bottom: 14px;">
           <label for="loginExtratoProf" style="font-weight: 600; font-size: 13px;">Selecione seu nome:</label>
           <select id="loginExtratoProf" style="padding: 10px 12px; font-size: 14px;">
-            <option value="Paula">Paula</option>
-            <option value="Taty">Taty</option>
-            <option value="Fabiana">Fabiana</option>
-            <option value="Mariana">Mariana</option>
-            <option value="Rose">Rose</option>
           </select>
         </div>
 
@@ -720,11 +703,6 @@
               <label>Profissional:</label>
               <select id="extratoProfissional" onchange="carregarExtrato()">
                 <option value="TODAS">Todas as Profissionais</option>
-                <option value="Paula">Paula</option>
-                <option value="Taty">Taty</option>
-                <option value="Fabiana">Fabiana</option>
-                <option value="Mariana">Mariana</option>
-                <option value="Rose">Rose</option>
               </select>
             </div>
             <div style="display: flex; align-items: flex-end; margin-bottom: 12px;">
@@ -1139,11 +1117,6 @@
         <div class="form-group" style="margin-bottom: 0;">
           <label style="font-size: 11px; font-weight: 600;">Profissional:</label>
           <select id="agProfissional" onchange="atualizarChipsModalAgendamento()" style="padding: 7px 10px; font-size: 13px; width: 100%; border: 1px solid var(--gray-border); border-radius: 6px;">
-            <option value="Paula">Paula</option>
-            <option value="Taty">Taty</option>
-            <option value="Fabiana">Fabiana</option>
-            <option value="Mariana">Mariana</option>
-            <option value="Rose">Rose</option>
           </select>
         </div>
         <div class="form-group" style="margin-bottom: 0;">
@@ -1160,7 +1133,7 @@
 
       <div class="form-group" style="margin-bottom: 10px;">
         <label style="font-size: 11px; font-weight: 600;">Nome da Cliente:</label>
-        <input type="text" id="agCliente" placeholder="Ex: Celia, Maria Silva..." style="padding: 8px 10px; font-size: 13px; width: 100%; border: 1px solid var(--gray-border); border-radius: 6px; box-sizing: border-box;">
+        <input type="text" id="agCliente" placeholder="Ex: Nome da cliente..." style="padding: 8px 10px; font-size: 13px; width: 100%; border: 1px solid var(--gray-border); border-radius: 6px; box-sizing: border-box;">
       </div>
 
       <div class="form-group" style="margin-bottom: 10px;">
@@ -1296,7 +1269,7 @@
 
   <script>
     // === ADAPTADOR UNIVERSAL GOOGLE APPS SCRIPT API (GITHUB PAGES PWA) ===
-    const API_URL = 'https://script.google.com/macros/s/AKfycbybMnLiy17EoLjiCeAbBMZAnEHmFw7mBdsakYPdKKlfTvzOCBMhhqQnvmWK6QTxoyyc/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzyB3Ks_o20G3jktj86LD_COSBMa1d62W9ObfcWBuyqb2J31umbfE3rtKxtJ83fx_U/exec';
 
     // Registra o Service Worker para habilitar o botao "Instalar Aplicativo" no celular
     if ('serviceWorker' in navigator) {
@@ -1317,10 +1290,17 @@
       });
     }
 
-    // Shim para rotear chamadas de google.script.run para fetch HTTP POST quando rodando fora do GAS
-    if (typeof google === 'undefined' || !google.script || !google.script.run) {
-      function chamarApiAppsScript(metodo, args, successFn, failureFn) {
-        let payload = { acao: metodo };
+    // Shim universal: envia chamadas autenticadas por token tanto no PWA (fetch) quanto no doGet (executarAcaoApi)
+    const _nativeGasRun = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+
+    function chamarApiAppsScript(metodo, args, successFn, failureFn) {
+      let payload = { acao: metodo };
+      if (metodo === 'autenticarUsuario') {
+        payload.nome = args[0];
+        payload.pin = args[1];
+        payload.lembrar = !!args[2];
+      } else {
+        payload.token = (typeof appState !== 'undefined' && appState.token) ? appState.token : '';
         if (metodo === 'getDadosIniciais') { }
         else if (metodo === 'obterAgendamentosHoje') { payload.data = args[0]; }
         else if (metodo === 'criarAgendamentoGoogle') { payload.dados = args[0]; }
@@ -1334,66 +1314,88 @@
         else if (metodo === 'alternarConferenciaCartao') { payload.idRegistro = args[0]; payload.conferido = args[1]; payload.numComanda = args[2]; }
         else if (metodo === 'confirmarPagamentoComissao') { payload.dados = args[0]; }
         else if (metodo === 'cancelarPagamentoComissao') { payload.dados = args[0]; }
-        else if (metodo === 'cancelarComanda') { payload.numComanda = args[0]; payload.pin = args[1]; payload.motivo = args[2]; }
+        else if (metodo === 'cancelarComanda') { payload.numComanda = args[0]; payload.motivo = args[1]; }
         else if (metodo === 'alterarPinAcesso') { payload.dados = args[0]; }
-        else if (metodo === 'autenticarUsuario') { payload.nome = args[0]; payload.pin = args[1]; }
-        else if (metodo === 'exportarBackupDados') { payload.pin = args[0]; }
-        else if (metodo === 'atualizarTotaisSobDemanda') { payload.pin = args[0]; }
-
-        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
-
-        fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          signal: controller ? controller.signal : undefined
-        })
-        .then(response => {
-          if (timeoutId) clearTimeout(timeoutId);
-          if (!response.ok) throw new Error('Falha na comunicacao com o servidor: ' + response.statusText);
-          return response.json();
-        })
-        .then(data => {
-          if (data && data.status === 'erro' && failureFn) {
-            failureFn(new Error(data.mensagem || 'Erro retornado pela API'));
-          } else if (successFn) {
-            successFn(data);
-          }
-        })
-        .catch(err => {
-          if (timeoutId) clearTimeout(timeoutId);
-          console.error('[API Error]:', err);
-          const erroFinal = (err && err.name === 'AbortError')
-            ? new Error('Tempo limite de conexão atingido (internet lenta). Tente novamente.')
-            : err;
-          if (failureFn) failureFn(erroFinal);
-        });
+        else if (metodo === 'exportarBackupDados') { }
+        else if (metodo === 'atualizarTotaisSobDemanda') { }
       }
 
-      function makeRunner(successHandler, failureHandler) {
-        return new Proxy({}, {
-          get: function(target, propKey) {
-            if (propKey === 'withSuccessHandler') {
-              return function(sh) { return makeRunner(sh, failureHandler); };
-            }
-            if (propKey === 'withFailureHandler') {
-              return function(fh) { return makeRunner(successHandler, fh); };
-            }
-            return function(...args) {
-              return chamarApiAppsScript(propKey, args, successHandler, failureHandler);
-            };
+      const tratarRespostaApi = function(data) {
+        if (data && data.naoAutenticado) {
+          if (typeof tratarSessaoExpirada === 'function') {
+            tratarSessaoExpirada(data.mensagem || 'Sessão expirada. Faça login novamente.');
           }
-        });
-      }
-
-      window.google = {
-        script: {
-          run: makeRunner(null, null)
+          if (failureFn) {
+            const err = new Error(data.mensagem || 'Sessão expirada.');
+            err.naoAutenticado = true;
+            failureFn(err);
+          }
+          return;
+        }
+        if (data && data.status === 'erro' && failureFn) {
+          failureFn(new Error(data.mensagem || 'Erro retornado pela API'));
+        } else if (successFn) {
+          successFn(data);
         }
       };
-      console.log('[PWA] Adaptador Google Apps Script inicializado em modo standalone HTTP API.');
+
+      if (_nativeGasRun) {
+        _nativeGasRun
+          .withSuccessHandler(tratarRespostaApi)
+          .withFailureHandler(function(err) {
+            if (failureFn) failureFn(err);
+          })
+          .executarAcaoApi(payload);
+        return;
+      }
+
+      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
+
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: controller ? controller.signal : undefined
+      })
+      .then(response => {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (!response.ok) throw new Error('Falha na comunicacao com o servidor: ' + response.statusText);
+        return response.json();
+      })
+      .then(tratarRespostaApi)
+      .catch(err => {
+        if (timeoutId) clearTimeout(timeoutId);
+        console.error('[API Error]:', err);
+        const erroFinal = (err && err.name === 'AbortError')
+          ? new Error('Tempo limite de conexão atingido (internet lenta). Tente novamente.')
+          : err;
+        if (failureFn) failureFn(erroFinal);
+      });
     }
+
+    function makeRunner(successHandler, failureHandler) {
+      return new Proxy({}, {
+        get: function(target, propKey) {
+          if (propKey === 'withSuccessHandler') {
+            return function(sh) { return makeRunner(sh, failureHandler); };
+          }
+          if (propKey === 'withFailureHandler') {
+            return function(fh) { return makeRunner(successHandler, fh); };
+          }
+          return function(...args) {
+            return chamarApiAppsScript(propKey, args, successHandler, failureHandler);
+          };
+        }
+      });
+    }
+
+    window.google = {
+      script: {
+        run: makeRunner(null, null)
+      }
+    };
+    console.log('[PWA] Adaptador autenticado inicializado (' + (_nativeGasRun ? 'GAS nativo' : 'HTTP API') + ').');
     // =================================================
     function formatarNumeroPt(val) {
       if (val === null || val === undefined || val === '') return '0,00';
@@ -1431,9 +1433,6 @@
       if (fracas.indexOf(p) !== -1) {
         return 'PIN muito óbvio ou sequencial (ex: ' + p + '). Escolha uma combinação mais segura.';
       }
-      if (p === '8665') {
-        return 'Este PIN é reservado pelo sistema. Escolha outro.';
-      }
       return null;
     }
 
@@ -1466,13 +1465,7 @@
           if (Array.isArray(lista) && lista.length > 0) return lista;
         }
       } catch (e) {}
-      return [
-        { nome: 'Paula' },
-        { nome: 'Taty' },
-        { nome: 'Fabiana' },
-        { nome: 'Mariana' },
-        { nome: 'Rose' }
-      ];
+      return [];
     }
 
     function salvarProfsStorage(lista) {
@@ -1483,8 +1476,86 @@
       } catch (e) {}
     }
 
+    function isGestoraNome(nome) {
+      const nLow = String(nome || '').trim().toLowerCase();
+      if (!nLow) return false;
+      if (appState.gestoraNome && nLow === String(appState.gestoraNome).trim().toLowerCase()) return true;
+      const lista = appState.profissionais || [];
+      for (let i = 0; i < lista.length; i++) {
+        if (lista[i] && lista[i].isGestora && String(lista[i].nome || '').trim().toLowerCase() === nLow) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function obterGestoraNome() {
+      if (appState.gestoraNome) return appState.gestoraNome;
+      const lista = appState.profissionais || [];
+      const encontrada = lista.find(function(p) { return p && p.isGestora && p.nome; });
+      return encontrada ? encontrada.nome : 'Gerencial';
+    }
+
+    function mesmaProfissionalFrontend(nomeA, nomeB) {
+      const a = String(nomeA || '').trim().toLowerCase();
+      const b = String(nomeB || '').trim().toLowerCase();
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const lista = appState.profissionais || [];
+      for (let i = 0; i < lista.length; i++) {
+        const p = lista[i];
+        if (!p || !p.nome) continue;
+        const termos = [String(p.nome).trim().toLowerCase()].concat((p.aliases || []).map(function(al) {
+          return String(al || '').trim().toLowerCase();
+        }).filter(Boolean));
+        if (termos.indexOf(a) !== -1 && termos.indexOf(b) !== -1) return true;
+      }
+      return false;
+    }
+
+    function obterMapaTermosProfissionais() {
+      const mapa = [];
+      const vistos = {};
+      const addTermo = function(termo, nomeCanonico) {
+        const t = String(termo || '').trim().toLowerCase();
+        if (!t || vistos[t]) return;
+        vistos[t] = true;
+        mapa.push({ termo: t, nomeCanonico: nomeCanonico });
+      };
+      (appState.profissionais || []).forEach(function(p) {
+        if (!p || !p.nome) return;
+        addTermo(p.nome, p.nome);
+        (p.aliases || []).forEach(function(al) {
+          addTermo(al, p.nome);
+        });
+      });
+      mapa.sort(function(a, b) { return b.termo.length - a.termo.length; });
+      return mapa;
+    }
+
+    function popularSelectsProfissionaisBase() {
+      const lista = appState.profissionais || [];
+      ['selProfissional', 'agProfissional'].forEach(function(id) {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const valAtual = sel.value;
+        sel.innerHTML = '';
+        lista.forEach(function(p) {
+          if (!p || !p.nome) return;
+          const opt = document.createElement('option');
+          opt.value = p.nome;
+          opt.text = p.nome;
+          sel.add(opt);
+        });
+        if (valAtual && lista.some(function(p) { return p && p.nome === valAtual; })) {
+          sel.value = valAtual;
+        }
+      });
+    }
+
     let appState = {
       profissionais: carregarProfsStorage(),
+      gestoraNome: '',
       formasPagamento: [],
       regrasDePara: [],
       semanaAtual: 'S42',
@@ -1496,7 +1567,8 @@
       modoGerencial: false,
       profissionalLogada: null,
       autenticado: false,
-      pinAutenticado: null
+      token: null,
+      expiraEm: 0
     };
 
     let cacheConferencia = null;
@@ -1507,9 +1579,12 @@
       try {
         const payload = {
           autenticado: true,
+          token: appState.token || '',
+          expiraEm: appState.expiraEm || 0,
+          papel: modo === 'gerencial' ? 'gerencial' : 'profissional',
           modo: modo,
           nome: nome || '',
-          pin: appState.pinAutenticado || '',
+          gestoraNome: appState.gestoraNome || '',
           timestamp: Date.now()
         };
         sessionStorage.setItem(CHAVE_STORAGE_AUTH, JSON.stringify(payload));
@@ -1534,14 +1609,36 @@
 
     function obterSessaoSalva() {
       try {
-        const itemSession = sessionStorage.getItem(CHAVE_STORAGE_AUTH);
-        if (itemSession) return JSON.parse(itemSession);
-        const itemLocal = localStorage.getItem(CHAVE_STORAGE_AUTH);
-        if (itemLocal) return JSON.parse(itemLocal);
+        const raw = sessionStorage.getItem(CHAVE_STORAGE_AUTH) || localStorage.getItem(CHAVE_STORAGE_AUTH);
+        if (!raw) return null;
+        const sess = JSON.parse(raw);
+        if (!sess || !sess.autenticado || !sess.token || !sess.expiraEm || Date.now() >= sess.expiraEm) {
+          limparSessao();
+          return null;
+        }
+        return sess;
       } catch (e) {
         console.warn('Erro ao ler sessao:', e);
+        limparSessao();
       }
       return null;
+    }
+
+    function tratarSessaoExpirada(msg) {
+      limparSessao();
+      appState.autenticado = false;
+      appState.modoGerencial = false;
+      appState.profissionalLogada = null;
+      appState.token = null;
+      appState.expiraEm = 0;
+      cacheConferencia = null;
+      exibirAppAutenticado(false);
+      atualizarVisualModo();
+      const erro = document.getElementById('erroLoginInicial');
+      if (erro) {
+        erro.innerText = msg || 'Sua sessão expirou. Digite seu PIN para entrar novamente.';
+        erro.style.display = 'block';
+      }
     }
 
     function exibirAppAutenticado(autenticado) {
@@ -1577,21 +1674,21 @@
       (appState.profissionais || []).forEach(p => {
         let opt = document.createElement('option');
         opt.value = p.nome;
-        opt.text = p.nome + (p.nome.toLowerCase() === 'rose' ? ' (Gerencial)' : '');
+        opt.text = p.nome + (isGestoraNome(p.nome) ? ' (Gerencial)' : '');
         sel.add(opt);
       });
       if (valAtual) sel.value = valAtual;
     }
 
     function confirmarLoginInicial() {
-      const sel = document.getElementById('loginInicialProf');
       const inp = document.getElementById('inputPinLoginInicial');
       const erro = document.getElementById('erroLoginInicial');
       const chkLembrar = document.getElementById('chkLembrarAcesso');
       const btn = document.getElementById('btnEntrarLoginInicial');
       
-      const nomeEscolhido = sel ? sel.value : 'AUTO';
+      const nomeEscolhido = 'AUTO';
       const pin = inp ? inp.value.trim() : '';
+      const lembrar = chkLembrar ? !!chkLembrar.checked : false;
 
       if (!pin) {
         if (erro) {
@@ -1611,7 +1708,7 @@
       const resetBtn = () => {
         if (btn) {
           btn.disabled = false;
-          btn.innerText = '&#128275; Entrar no Sistema';
+          btn.innerHTML = '&#128275; Entrar no Sistema';
         }
       };
 
@@ -1627,16 +1724,18 @@
       google.script.run
         .withSuccessHandler(function(res) {
           resetBtn();
-          if (res && res.status === 'sucesso' && res.autenticado) {
+          if (res && res.status === 'sucesso' && res.autenticado && res.token) {
             if (erro) erro.style.display = 'none';
             appState.autenticado = true;
-            appState.modoGerencial = !!res.modoGerencial;
-            appState.profissionalLogada = res.modoGerencial ? null : res.profissional;
-            appState.pinAutenticado = pin;
-            const lembrar = chkLembrar ? chkLembrar.checked : false;
-            salvarSessao(res.modoGerencial ? 'gerencial' : 'profissional', res.profissional || 'Rose', lembrar);
+            appState.token = res.token;
+            appState.expiraEm = res.expiraEm || 0;
+            appState.modoGerencial = (res.papel === 'gerencial') || !!res.modoGerencial;
+            appState.gestoraNome = res.gestoraNome || appState.gestoraNome;
+            appState.profissionalLogada = appState.modoGerencial ? null : res.profissional;
+            salvarSessao(appState.modoGerencial ? 'gerencial' : 'profissional', res.profissional || appState.gestoraNome || 'Gerencial', lembrar);
             exibirAppAutenticado(true);
             atualizarVisualModo();
+            sincronizarComPlanilha();
             mostrarAlerta(res.mensagem || '&#9989; Acesso liberado com sucesso!', true);
           } else {
             if (erro) {
@@ -1657,7 +1756,7 @@
           }
           if (inp) inp.focus();
         })
-        .autenticarUsuario(nomeEscolhido, pin);
+        .autenticarUsuario(nomeEscolhido, pin, lembrar);
     }
 
     function fazerLogout() {
@@ -1667,6 +1766,9 @@
         appState.autenticado = false;
         appState.modoGerencial = false;
         appState.profissionalLogada = null;
+        appState.token = null;
+        appState.expiraEm = 0;
+        cacheConferencia = null;
         exibirAppAutenticado(false);
         atualizarVisualModo();
         mostrarAlerta('Aplicativo bloqueado com sucesso.', true);
@@ -1714,12 +1816,14 @@
           }
         }
 
-        // Verifica sessao salva no localStorage (Acesso Rapido sem pedir senha repetida)
+        // Verifica sessao salva com token valido e nao expirado
         const sessaoSalva = obterSessaoSalva();
-        if (sessaoSalva && sessaoSalva.autenticado) {
+        if (sessaoSalva && sessaoSalva.autenticado && sessaoSalva.token) {
           appState.autenticado = true;
-          appState.pinAutenticado = sessaoSalva.pin || (sessaoSalva.modo === 'gerencial' ? '8665' : null);
-          if (sessaoSalva.modo === 'gerencial') {
+          appState.token = sessaoSalva.token;
+          appState.expiraEm = sessaoSalva.expiraEm || 0;
+          appState.gestoraNome = sessaoSalva.gestoraNome || '';
+          if (sessaoSalva.modo === 'gerencial' || sessaoSalva.papel === 'gerencial') {
             appState.modoGerencial = true;
             appState.profissionalLogada = null;
           } else {
@@ -1731,9 +1835,14 @@
           appState.autenticado = false;
           appState.modoGerencial = false;
           appState.profissionalLogada = null;
+          appState.token = null;
+          appState.expiraEm = 0;
           exibirAppAutenticado(false);
         }
 
+        popularSelectsProfissionaisBase();
+        popularSelectLoginProf();
+        popularSelectExtratoProf(appState.modoGerencial);
         atualizarVisualModo();
       } catch (eInit) {
         console.error('Aviso inicializacao local:', eInit);
@@ -1741,6 +1850,9 @@
     })();
 
     function sincronizarComPlanilha() {
+      if (!appState.autenticado || !appState.token) {
+        return;
+      }
       if (typeof google === 'undefined' || !google.script || !google.script.run) {
         console.log('Ambiente local ou google.script indisponivel no momento.');
         return;
@@ -1776,6 +1888,9 @@
             renderizarAgendaHoje();
           }
         }
+        if (data.gestoraNome) {
+          appState.gestoraNome = data.gestoraNome;
+        }
         if (data.profissionais && data.profissionais.length > 0) {
           appState.profissionais = data.profissionais;
           salvarProfsStorage(data.profissionais);
@@ -1802,15 +1917,10 @@
 
         popularSelectLoginProf();
         popularSelectLoginInicial();
+        popularSelectsProfissionaisBase();
 
         const selProf = document.getElementById('selProfissional');
         if (selProf && appState.profissionais) {
-          selProf.innerHTML = '';
-          appState.profissionais.forEach(function(p) {
-            let opt = document.createElement('option');
-            opt.value = p.nome; opt.text = p.nome;
-            selProf.add(opt);
-          });
           if (appState.profissionalLogada) {
             selProf.value = appState.profissionalLogada;
           }
@@ -1897,31 +2007,39 @@
       let valorSugerido = null;
       let profDetectada = profissional || '';
 
-      // 1. Se o título começar ou terminar com o nome de alguma profissional (ex: "Paula - Maria", "Giovana alongamento fabiana" ou "dafiana")
-      const regexProfPrefix = /^(paula|taty|tati|fabiana|dafiana|mariana|rose)\s*[-:]\s*/i;
-      const matchPrefix = clienteLimpo.match(regexProfPrefix);
-      if (matchPrefix) {
-        let pNome = matchPrefix[1].toLowerCase();
-        if (pNome === 'tati') pNome = 'taty';
-        if (pNome === 'dafiana') pNome = 'fabiana';
-        pNome = pNome.charAt(0).toUpperCase() + pNome.slice(1);
-        if (!profDetectada || profDetectada === 'Rose') {
-          profDetectada = pNome;
-        }
-        clienteLimpo = clienteLimpo.replace(regexProfPrefix, '').trim();
-      }
+      // 1. Se o título começar ou terminar com o nome de alguma profissional (ex: "Profissional - Cliente")
+      const mapaTermosProf = obterMapaTermosProfissionais();
+      if (mapaTermosProf.length > 0) {
+        const altTermosProf = mapaTermosProf.map(function(item) {
+          return item.termo.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+        }).join('|');
+        const resolverCanonico = function(termoMatch) {
+          const low = String(termoMatch || '').trim().toLowerCase();
+          for (let i = 0; i < mapaTermosProf.length; i++) {
+            if (mapaTermosProf[i].termo === low) return mapaTermosProf[i].nomeCanonico;
+          }
+          return termoMatch ? (termoMatch.charAt(0).toUpperCase() + termoMatch.slice(1).toLowerCase()) : '';
+        };
 
-      const regexProfSuffix = /\s*[-:]?\s*(paula|taty|tati|fabiana|dafiana|mariana|rose)\s*$/i;
-      const matchSuffix = clienteLimpo.match(regexProfSuffix);
-      if (matchSuffix) {
-        let pNome = matchSuffix[1].toLowerCase();
-        if (pNome === 'tati') pNome = 'taty';
-        if (pNome === 'dafiana') pNome = 'fabiana';
-        pNome = pNome.charAt(0).toUpperCase() + pNome.slice(1);
-        if (!profDetectada || profDetectada === 'Rose') {
-          profDetectada = pNome;
+        const regexProfPrefix = new RegExp('^(' + altTermosProf + ')\\s*[-:]\\s*', 'i');
+        const matchPrefix = clienteLimpo.match(regexProfPrefix);
+        if (matchPrefix) {
+          const pNome = resolverCanonico(matchPrefix[1]);
+          if (!profDetectada || isGestoraNome(profDetectada)) {
+            profDetectada = pNome;
+          }
+          clienteLimpo = clienteLimpo.replace(regexProfPrefix, '').trim();
         }
-        clienteLimpo = clienteLimpo.replace(regexProfSuffix, '').trim();
+
+        const regexProfSuffix = new RegExp('\\s*[-:]?\\s*(' + altTermosProf + ')\\s*$', 'i');
+        const matchSuffix = clienteLimpo.match(regexProfSuffix);
+        if (matchSuffix) {
+          const pNome = resolverCanonico(matchSuffix[1]);
+          if (!profDetectada || isGestoraNome(profDetectada)) {
+            profDetectada = pNome;
+          }
+          clienteLimpo = clienteLimpo.replace(regexProfSuffix, '').trim();
+        }
       }
 
       const regras = appState.regrasDePara || [];
@@ -1985,7 +2103,7 @@
         }
       }
 
-      // PASSO 3: Busca no texto livre contra o vocabulário de termos da profissional (ex: "Celia Manutenção", "Maria Silva S")
+      // PASSO 3: Busca no texto livre contra o vocabulário de termos da profissional (ex: "Cliente Manutenção", "Cliente S")
       if (!servicoDetectado && regrasProf.length > 0) {
         const candidatos = [];
         regrasProf.forEach(function(r) {
@@ -2015,11 +2133,11 @@
 
           // Tratamento especial e seguro para siglas de 1 letra (ex: "s" da Rose):
           if (cand.normTermo.length === 1) {
-            // "s" só é aceito como Sobrancelha se a profissional for a Rose!
-            if (profNome !== 'rose' && profNome !== 'todas') {
+            // "s" só é aceito como Sobrancelha se a profissional for a Gestora!
+            if (!isGestoraNome(profNome) && profNome !== 'todas') {
               continue;
             }
-            // Se no texto original tiver um ponto (ex: "Maria S."), é abreviação de sobrenome (Silva), NÃO serviço!
+            // Se no texto original tiver um ponto (ex: "Ana S."), é abreviação de sobrenome, NÃO serviço!
             if (/[a-zA-Z]\s+[sS]\./i.test(clienteLimpo)) {
               continue;
             }
@@ -2166,8 +2284,7 @@
       
       const filtradas = regras.filter(function(r) {
         const rp = (r.profissional || 'todas').toLowerCase().trim();
-        const isTatyMatch = (rp === 'taty' || rp === 'tati') && (pLow === 'taty' || pLow === 'tati');
-        return rp === pLow || rp === 'todas' || isTatyMatch;
+        return rp === pLow || rp === 'todas' || mesmaProfissionalFrontend(rp, pLow);
       });
 
       const servicosMap = new Map();
@@ -2178,36 +2295,6 @@
           }
         }
       });
-
-      // Fallbacks específicos por profissional
-      if (servicosMap.size === 0) {
-        if (pLow === 'rose') {
-          servicosMap.set('Design de Sobrancelha', 45);
-          servicosMap.set('Sobrancelha com Henna', 60);
-          servicosMap.set('Limpeza de Pele', 190);
-          servicosMap.set('Criofrequência', 200);
-          servicosMap.set('PEIM', 120);
-          servicosMap.set('Skinbooster', 350);
-        } else if (pLow === 'paula') {
-          servicosMap.set('Pé', 45);
-          servicosMap.set('Mão', 40);
-          servicosMap.set('Pé e Mão', 85);
-          servicosMap.set('Spa dos Pés', 80);
-        } else if (pLow === 'taty' || pLow === 'tati') {
-          servicosMap.set('Pé', 45);
-          servicosMap.set('Mão', 40);
-          servicosMap.set('Pé e Mão', 85);
-        } else if (pLow === 'fabiana') {
-          servicosMap.set('Banho de Gel', null);
-          servicosMap.set('Manutenção', null);
-          servicosMap.set('Alongamento em Gel', null);
-          servicosMap.set('Massagem', null);
-          servicosMap.set('Drenagem Linfática', null);
-        } else if (pLow === 'mariana') {
-          servicosMap.set('Massagem', null);
-          servicosMap.set('Drenagem Linfática', null);
-        }
-      }
 
       const res = [];
       servicosMap.forEach(function(valor, serv) {
@@ -3016,7 +3103,7 @@
       const selWpp = document.getElementById('selPreferenciaWhatsAppPerfil');
 
       if (appState.modoGerencial) {
-        if (lblNome) lblNome.innerText = '👑 Modo Gerencial (Rose)';
+        if (lblNome) lblNome.innerText = '👑 Modo Gerencial (' + obterGestoraNome() + ')';
         if (lblTipo) lblTipo.innerText = 'Acesso administrativo total da clínica';
       } else if (appState.profissionalLogada) {
         if (lblNome) lblNome.innerText = '👤 ' + appState.profissionalLogada;
@@ -3044,7 +3131,6 @@
         return;
       }
       const btn = document.getElementById('btnAtualizarTotaisPerfil');
-      const pin = appState.pinAutenticado || '8665';
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<span>&#9203;</span> Atualizando Totais...';
@@ -3070,7 +3156,7 @@
           restaurarBtn();
           tratarErro(err);
         })
-        .atualizarTotaisSobDemanda(pin);
+        .atualizarTotaisSobDemanda();
     }
 
     function aoMudarPreferenciaWhatsApp(val) {
@@ -3117,13 +3203,14 @@
 
         if (selProf) {
           selProf.innerHTML = '';
-          const optRose = document.createElement('option');
-          optRose.value = 'Rose';
-          optRose.innerText = 'Minha Senha (Rose)';
-          selProf.appendChild(optRose);
+          const gNome = obterGestoraNome();
+          const optGestora = document.createElement('option');
+          optGestora.value = gNome;
+          optGestora.innerText = 'Minha Senha (' + gNome + ')';
+          selProf.appendChild(optGestora);
 
           (appState.profissionais || []).forEach(p => {
-            if (p.nome && p.nome.toLowerCase() !== 'rose') {
+            if (p.nome && !isGestoraNome(p.nome)) {
               const opt = document.createElement('option');
               opt.value = p.nome;
               opt.innerText = p.nome + ' (Redefinir senha)';
@@ -3157,9 +3244,9 @@
       const selProf = document.getElementById('selProfTrocaSenha');
       const boxAtual = document.getElementById('boxSenhaAtualTroca');
       const dica = document.getElementById('dicaRedefinicaoGerencial');
-      const val = selProf ? selProf.value : 'Rose';
+      const val = selProf ? selProf.value : obterGestoraNome();
 
-      if (val.toLowerCase() === 'rose') {
+      if (isGestoraNome(val)) {
         if (boxAtual) boxAtual.style.display = 'block';
         if (dica) dica.style.display = 'none';
       } else {
@@ -3186,8 +3273,8 @@
       let exigeAtual = true;
 
       if (appState.modoGerencial) {
-        profNome = selProf ? selProf.value : 'Rose';
-        exigeAtual = (profNome.toLowerCase() === 'rose');
+        profNome = selProf ? selProf.value : obterGestoraNome();
+        exigeAtual = isGestoraNome(profNome);
       } else {
         profNome = appState.profissionalLogada || '';
         exigeAtual = true;
@@ -3241,8 +3328,7 @@
       const dadosEnvio = {
         profissional: profNome,
         pinAtual: senhaAtual,
-        novoPin: novaSenha,
-        pinGerencial: appState.pinAutenticado || (appState.modoGerencial ? '8665' : '')
+        novoPin: novaSenha
       };
 
       if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -3253,23 +3339,6 @@
       google.script.run
         .withSuccessHandler(res => {
           if (res && res.status === 'sucesso') {
-            // Atualiza PIN em memoria e no storage local
-            const prof = (appState.profissionais || []).find(p => p.nome && p.nome.toLowerCase() === profNome.toLowerCase());
-            if (prof) prof.pin = res.novoPin;
-            salvarProfsStorage(appState.profissionais);
-
-            // Se for a usuaria atualmente conectada, atualiza PIN de sessao
-            const ehUsuarioAtual = appState.modoGerencial ? (profNome.toLowerCase() === 'rose') : (profNome.toLowerCase() === (appState.profissionalLogada || '').toLowerCase());
-            if (ehUsuarioAtual) {
-              appState.pinAutenticado = res.novoPin;
-              const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
-              if (appState.modoGerencial) {
-                salvarSessao('gerencial', 'Rose', eraPermanente);
-              } else {
-                salvarSessao('profissional', profNome, eraPermanente);
-              }
-            }
-
             fecharModalTrocarSenha();
             mostrarAlerta(res.mensagem || ('Senha de ' + profNome + ' alterada com sucesso!'), true);
           } else {
@@ -3325,23 +3394,28 @@
         return;
       }
 
+      const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
       google.script.run
         .withSuccessHandler(function(res) {
-          if (res && res.status === 'sucesso' && res.autenticado) {
+          if (res && res.status === 'sucesso' && res.autenticado && res.token) {
             fecharModalPin();
-            appState.pinAutenticado = pin;
-            if (res.modoGerencial) {
+            appState.autenticado = true;
+            appState.token = res.token;
+            appState.expiraEm = res.expiraEm || 0;
+            appState.gestoraNome = res.gestoraNome || appState.gestoraNome;
+            if (res.papel === 'gerencial' || res.modoGerencial) {
               appState.profissionalLogada = null;
               ativarModoGerencial(true);
+              sincronizarComPlanilha();
               mostrarAlerta(res.mensagem || '&#9989; Acesso Gerencial ativado!', true);
             } else {
               appState.modoGerencial = false;
               appState.profissionalLogada = res.profissional;
               try {
-                const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
                 salvarSessao('profissional', res.profissional, eraPermanente);
               } catch (e) {}
               atualizarVisualModo();
+              sincronizarComPlanilha();
               mudarAba('extrato');
               mostrarAlerta(res.mensagem || ('&#128100; Olá, ' + res.profissional + '! Exibindo suas comissões.'), true);
             }
@@ -3363,7 +3437,7 @@
           }
           if (input) input.focus();
         })
-        .autenticarUsuario('AUTO', pin);
+        .autenticarUsuario('AUTO', pin, eraPermanente);
     }
 
     function popularSelectLoginProf() {
@@ -3467,18 +3541,25 @@
         return;
       }
 
+      const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
       google.script.run
         .withSuccessHandler(function(res) {
-          if (res && res.status === 'sucesso' && res.autenticado) {
+          if (res && res.status === 'sucesso' && res.autenticado && res.token) {
             if (erro) erro.style.display = 'none';
             if (inp) inp.value = '';
-            appState.pinAutenticado = pinDigitado;
-            if (res.modoGerencial) {
+            appState.autenticado = true;
+            appState.token = res.token;
+            appState.expiraEm = res.expiraEm || 0;
+            appState.gestoraNome = res.gestoraNome || appState.gestoraNome;
+            if (res.papel === 'gerencial' || res.modoGerencial) {
               ativarModoGerencial(true);
+              sincronizarComPlanilha();
               mostrarAlerta(res.mensagem || '&#9989; Acesso Gerencial ativado com sucesso!', true);
             } else {
               appState.profissionalLogada = res.profissional || nomeProf;
+              salvarSessao('profissional', appState.profissionalLogada, eraPermanente);
               aplicarModoExtrato();
+              sincronizarComPlanilha();
               mostrarAlerta(res.mensagem || ('&#128100; Olá, ' + (res.profissional || nomeProf) + '! Exibindo suas comissões.'), true);
             }
           } else {
@@ -3499,7 +3580,7 @@
           }
           if (inp) inp.focus();
         })
-        .autenticarUsuario(nomeProf, pinDigitado);
+        .autenticarUsuario(nomeProf, pinDigitado, eraPermanente);
     }
 
     function sairExtratoProfissional() {
@@ -3639,7 +3720,7 @@
       try {
         const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
         if (ativo) {
-          salvarSessao('gerencial', 'Rose', eraPermanente);
+          salvarSessao('gerencial', obterGestoraNome(), eraPermanente);
         } else if (appState.autenticado) {
           salvarSessao('balcao', '', eraPermanente);
         }
@@ -4466,8 +4547,6 @@
       const btnConfirmar = document.getElementById('btnConfirmarExclusaoComanda');
       const msgStatus = document.getElementById('msgStatusCancelamento');
 
-      const pin = appState.pinAutenticado || (appState.modoGerencial ? '8665' : '');
-
       if (btnConfirmar) {
         btnConfirmar.disabled = true;
         btnConfirmar.innerText = 'Excluindo...';
@@ -4535,7 +4614,7 @@
             btnConfirmar.innerText = 'Confirmar Exclusão';
           }
         })
-        .cancelarComanda(num, pin, motivo);
+        .cancelarComanda(num, motivo);
     }
 
 
@@ -4576,6 +4655,7 @@
     }
 
     function tratarErro(err) {
+      if (err && err.naoAutenticado) return;
       console.error('tratarErro:', err);
       const msg = (err && err.message) ? err.message : String(err || 'Erro de comunicacao');
       const lblSemana = document.getElementById('lblSemanaTopo');
