@@ -373,8 +373,8 @@
       </p>
 
       <div style="text-align: left; margin-bottom: 16px;">
-        <label for="inputPinLoginInicial" style="font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; display: block;">Senha / PIN de Acesso:</label>
-        <input type="password" id="inputPinLoginInicial" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 26px; text-align: center; letter-spacing: 8px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; outline: none; box-sizing: border-box;" onkeydown="if(event.key==='Enter') confirmarLoginInicial()">
+        <label for="inputPinLoginInicial" style="font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; display: block;">Senha / PIN de Acesso (6 dígitos):</label>
+        <input type="password" id="inputPinLoginInicial" inputmode="numeric" maxlength="6" placeholder="******" style="width: 100%; font-size: 26px; text-align: center; letter-spacing: 8px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; outline: none; box-sizing: border-box;" onkeydown="if(event.key==='Enter') confirmarLoginInicial()">
         <div id="erroLoginInicial" style="display: none; color: var(--danger); font-size: 12px; font-weight: bold; margin-top: 8px; text-align: center;">PIN não reconhecido! Tente novamente.</div>
       </div>
 
@@ -656,8 +656,8 @@
         </div>
 
         <div class="form-group" style="text-align: left; margin-bottom: 18px;">
-          <label for="loginExtratoPin" style="font-weight: 600; font-size: 13px;">Digite seu PIN (4 dígitos):</label>
-          <input type="password" id="loginExtratoPin" maxlength="6" placeholder="****" style="font-size: 22px; text-align: center; letter-spacing: 6px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px;" onkeydown="if(event.key==='Enter') autenticarExtratoProfissional()">
+          <label for="loginExtratoPin" style="font-weight: 600; font-size: 13px;">Digite seu PIN (6 dígitos):</label>
+          <input type="password" id="loginExtratoPin" inputmode="numeric" maxlength="6" placeholder="******" style="font-size: 22px; text-align: center; letter-spacing: 6px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px;" onkeydown="if(event.key==='Enter') autenticarExtratoProfissional()">
           <div id="erroLoginExtrato" style="display: none; color: var(--danger); font-size: 12px; font-weight: 600; margin-top: 8px; text-align: center;">PIN incorreto! Tente novamente.</div>
         </div>
 
@@ -871,9 +871,9 @@
       <div style="font-size: 32px; margin-bottom: 8px;">&#128273;</div>
       <h3 style="color: var(--primary); font-size: 18px; margin-bottom: 6px; font-weight: 700;">Identificação de Acesso</h3>
       <p style="font-size: 13px; color: var(--gray-text); margin-bottom: 16px;">
-        Digite seu PIN de 4 dígitos:
+        Digite seu PIN de 6 dígitos:
       </p>
-      <input type="password" id="inputPinGerencial" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 26px; text-align: center; letter-spacing: 8px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; margin-bottom: 12px; outline: none; box-sizing: border-box;" onkeydown="if(event.key==='Enter') confirmarPinModal()">
+      <input type="password" id="inputPinGerencial" inputmode="numeric" maxlength="6" placeholder="******" style="width: 100%; font-size: 26px; text-align: center; letter-spacing: 8px; padding: 10px; border: 2px solid var(--primary); border-radius: 8px; margin-bottom: 12px; outline: none; box-sizing: border-box;" onkeydown="if(event.key==='Enter') confirmarPinModal()">
       <div id="erroPinModal" style="display: none; color: var(--danger); font-size: 12px; font-weight: bold; margin-bottom: 12px;">PIN não reconhecido! Tente novamente.</div>
       <div style="display: flex; gap: 8px;">
         <button type="button" class="btn btn-outline" style="flex: 1; padding: 8px;" onclick="fecharModalPin()">Cancelar</button>
@@ -1028,19 +1028,19 @@
       <!-- Campo Senha Atual -->
       <div id="boxSenhaAtualTroca" class="form-group" style="margin-bottom: 12px; text-align: left;">
         <label for="inputSenhaAtualTroca" style="font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 4px;">Senha / PIN Atual:</label>
-        <input type="password" id="inputSenhaAtualTroca" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 1px solid var(--gray-border); border-radius: 6px; outline: none; box-sizing: border-box;">
+        <input type="password" id="inputSenhaAtualTroca" inputmode="numeric" maxlength="6" placeholder="******" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 1px solid var(--gray-border); border-radius: 6px; outline: none; box-sizing: border-box;">
       </div>
 
       <!-- Campo Nova Senha -->
       <div class="form-group" style="margin-bottom: 12px; text-align: left;">
-        <label for="inputNovaSenhaTroca" style="font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 4px;">Nova Senha (4 a 6 números):</label>
-        <input type="password" id="inputNovaSenhaTroca" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 2px solid var(--primary); border-radius: 6px; outline: none; box-sizing: border-box;">
+        <label for="inputNovaSenhaTroca" style="font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 4px;">Nova Senha (6 números):</label>
+        <input type="password" id="inputNovaSenhaTroca" inputmode="numeric" maxlength="6" placeholder="******" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 2px solid var(--primary); border-radius: 6px; outline: none; box-sizing: border-box;">
       </div>
 
       <!-- Campo Confirmar Nova Senha -->
       <div class="form-group" style="margin-bottom: 14px; text-align: left;">
-        <label for="inputConfNovaSenhaTroca" style="font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 4px;">Confirmar Nova Senha:</label>
-        <input type="password" id="inputConfNovaSenhaTroca" inputmode="numeric" maxlength="6" placeholder="****" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 1px solid var(--gray-border); border-radius: 6px; outline: none; box-sizing: border-box;">
+        <label for="inputConfNovaSenhaTroca" style="font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 4px;">Confirmar Nova Senha (6 números):</label>
+        <input type="password" id="inputConfNovaSenhaTroca" inputmode="numeric" maxlength="6" placeholder="******" style="width: 100%; font-size: 20px; text-align: center; letter-spacing: 6px; padding: 8px; border: 1px solid var(--gray-border); border-radius: 6px; outline: none; box-sizing: border-box;">
       </div>
 
       <div id="msgStatusTrocaSenha" style="display: none; font-size: 12px; margin-bottom: 12px; text-align: center; font-weight: bold;"></div>
@@ -1419,16 +1419,15 @@
 
     function validarComplexidadePin(pin) {
       const p = String(pin || '').trim();
-      if (!p || p.length < 4 || p.length > 6 || !/^\d+$/.test(p)) {
-        return 'O PIN deve conter entre 4 e 6 números.';
+      if (!p || !/^\d{6}$/.test(p)) {
+        return 'O novo PIN deve conter exatamente 6 números.';
       }
       if (/^(\d)\1+$/.test(p)) {
         return 'PIN muito fraco (números todos repetidos como ' + p + '). Escolha números mais seguros.';
       }
       const fracas = [
-        '1234', '2345', '3456', '4567', '5678', '6789',
-        '4321', '5432', '6543', '7654', '8765', '9876',
-        '0123', '3210', '12345', '54321', '123456', '654321'
+        '012345', '123456', '234567', '345678', '456789',
+        '543210', '654321', '765432', '876543', '987654'
       ];
       if (fracas.indexOf(p) !== -1) {
         return 'PIN muito óbvio ou sequencial (ex: ' + p + '). Escolha uma combinação mais segura.';
@@ -1554,7 +1553,7 @@
     }
 
     let appState = {
-      profissionais: carregarProfsStorage(),
+      profissionais: [],
       gestoraNome: '',
       formasPagamento: [],
       regrasDePara: [],
@@ -1598,6 +1597,39 @@
       }
     }
 
+    function limparCacheLocalOperacional() {
+      try {
+        localStorage.removeItem(CHAVE_STORAGE_CACHE_DADOS);
+        localStorage.removeItem(CHAVE_STORAGE_PROFS);
+      } catch (e) {
+        console.warn('Erro ao limpar cache local:', e);
+      }
+      if (typeof appState !== 'undefined' && appState) {
+        appState.profissionais = [];
+        appState.gestoraNome = '';
+        appState.formasPagamento = [];
+        appState.regrasDePara = [];
+        appState.comandasAbertas = [];
+        appState.agendamentosHoje = [];
+        appState.comandaAtualItens = [];
+        appState.ultimoCupom = null;
+      }
+      cacheConferencia = null;
+      dadosComprovanteAtual = null;
+      comandaParaCancelar = null;
+
+      try {
+        ['listaAgenda', 'listaComandasAbertasCards', 'tabelaExtratoCorpo', 'tabelaConferenciaCorpo'].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '';
+        });
+        ['selProfissional', 'agProfissional', 'loginExtratoProf', 'extratoProfissional'].forEach(function(id) {
+          const sel = document.getElementById(id);
+          if (sel) sel.innerHTML = '';
+        });
+      } catch (eDom) {}
+    }
+
     function limparSessao() {
       try {
         sessionStorage.removeItem(CHAVE_STORAGE_AUTH);
@@ -1605,6 +1637,7 @@
       } catch (e) {
         console.warn('Erro ao limpar sessao:', e);
       }
+      limparCacheLocalOperacional();
     }
 
     function obterSessaoSalva() {
@@ -1797,26 +1830,7 @@
         const selSem = document.getElementById('extratoSemana');
         if (selSem) selSem.value = appState.semanaAtual;
 
-        // Restaura cache operacional local (SWR) para abertura instantanea
-        const cacheLocal = lerCacheDadosLocal();
-        if (cacheLocal) {
-          if (Array.isArray(cacheLocal.regrasDePara) && cacheLocal.regrasDePara.length > 0) {
-            appState.regrasDePara = cacheLocal.regrasDePara;
-          }
-          if (cacheLocal.proximaComanda) {
-            appState.proximaComanda = cacheLocal.proximaComanda;
-          }
-          if (Array.isArray(cacheLocal.comandasAbertas)) {
-            appState.comandasAbertas = cacheLocal.comandasAbertas;
-            renderizarComandasAbertas();
-          }
-          if (cacheLocal.agendamentosData === dataHojeStr && Array.isArray(cacheLocal.agendamentosHoje)) {
-            appState.agendamentosHoje = cacheLocal.agendamentosHoje;
-            renderizarAgendaHoje();
-          }
-        }
-
-        // Verifica sessao salva com token valido e nao expirado
+        // Verifica sessao salva ANTES de restaurar qualquer cache operacional local
         const sessaoSalva = obterSessaoSalva();
         if (sessaoSalva && sessaoSalva.autenticado && sessaoSalva.token) {
           appState.autenticado = true;
@@ -1830,8 +1844,30 @@
             appState.modoGerencial = false;
             appState.profissionalLogada = sessaoSalva.nome;
           }
+
+          // Restaura cache operacional local (SWR) somente para sessao ativa valida
+          appState.profissionais = carregarProfsStorage();
+          const cacheLocal = lerCacheDadosLocal();
+          if (cacheLocal) {
+            if (Array.isArray(cacheLocal.regrasDePara) && cacheLocal.regrasDePara.length > 0) {
+              appState.regrasDePara = cacheLocal.regrasDePara;
+            }
+            if (cacheLocal.proximaComanda) {
+              appState.proximaComanda = cacheLocal.proximaComanda;
+            }
+            if (Array.isArray(cacheLocal.comandasAbertas)) {
+              appState.comandasAbertas = cacheLocal.comandasAbertas;
+              renderizarComandasAbertas();
+            }
+            if (cacheLocal.agendamentosData === dataHojeStr && Array.isArray(cacheLocal.agendamentosHoje)) {
+              appState.agendamentosHoje = cacheLocal.agendamentosHoje;
+              renderizarAgendaHoje();
+            }
+          }
+
           exibirAppAutenticado(true);
         } else {
+          limparSessao();
           appState.autenticado = false;
           appState.modoGerencial = false;
           appState.profissionalLogada = null;
@@ -2131,7 +2167,7 @@
         for (let i = 0; i < candidatos.length; i++) {
           const cand = candidatos[i];
 
-          // Tratamento especial e seguro para siglas de 1 letra (ex: "s" da Rose):
+          // Tratamento especial e seguro para siglas de 1 letra (ex: sigla de 1 letra da gestora):
           if (cand.normTermo.length === 1) {
             // "s" só é aceito como Sobrancelha se a profissional for a Gestora!
             if (!isGestoraNome(profNome) && profNome !== 'todas') {
@@ -3197,7 +3233,7 @@
       }
 
       if (appState.modoGerencial) {
-        // Gerencial: exibe select para trocar a senha da Rose ou redefinir a de qualquer profissional
+        // Gerencial: exibe select para trocar a senha da gestora ou redefinir a de qualquer profissional
         if (boxSel) boxSel.style.display = 'block';
         if (boxFixo) boxFixo.style.display = 'none';
 
@@ -3339,6 +3375,17 @@
       google.script.run
         .withSuccessHandler(res => {
           if (res && res.status === 'sucesso') {
+            // Opção A: quando a própria usuária troca seu PIN, atualiza o token da sessão atual
+            if (res.novoToken) {
+              const eraPermanente = !!(localStorage.getItem(CHAVE_STORAGE_AUTH));
+              appState.token = res.novoToken;
+              appState.expiraEm = res.novaExpiraEm || appState.expiraEm;
+              salvarSessao(
+                appState.modoGerencial ? 'gerencial' : 'profissional',
+                appState.modoGerencial ? obterGestoraNome() : appState.profissionalLogada,
+                eraPermanente
+              );
+            }
             fecharModalTrocarSenha();
             mostrarAlerta(res.mensagem || ('Senha de ' + profNome + ' alterada com sucesso!'), true);
           } else {
