@@ -329,12 +329,64 @@
       .container { padding: 8px 10px; }
       .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 8px; }
       .nav-tabs { gap: 4px; margin-bottom: 12px; }
-      .tab-btn { padding: 8px 6px; font-size: 12px; white-space: nowrap; flex: 1 1 auto; text-align: center; }
+      .tab-btn { min-width: auto; padding: 8px 6px; font-size: 11.5px; white-space: nowrap; flex: 1 1 auto; text-align: center; gap: 3px; }
       .resumo-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
       .kpi-card { padding: 10px 8px; }
       .kpi-title { font-size: 10px; }
       .kpi-value { font-size: 16px; }
       .btn { padding: 10px 12px; font-size: 13px; }
+    }
+    /* Autocomplete de clientes no lancamento */
+    .clientes-autocomplete-box {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: 950;
+      background: #fff;
+      border: 1px solid #d7bde2;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+    .clientes-autocomplete-item {
+      padding: 9px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .clientes-autocomplete-item:last-child { border-bottom: none; }
+    .clientes-autocomplete-item:hover, .clientes-autocomplete-item:active { background: #f5eef8; }
+    .cliente-card {
+      background: #fff;
+      border: 1px solid var(--gray-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cliente-card.inativa { border-left-color: #94a3b8; background: #f8fafc; opacity: 0.85; }
+    .badge-cli-vinculada {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 6px;
+      border: 1px solid #86efac;
     }
     @keyframes pwaSlideUp {
       from { opacity: 0; transform: translateY(22px) scale(0.96); }
@@ -412,6 +464,7 @@
       <button class="tab-btn" onclick="mudarAba('abertas')">&#9203; Abertas (<span id="cntAbertas">0</span>)</button>
       <button class="tab-btn" onclick="mudarAba('extrato')">&#128202; Comissões</button>
       <button class="tab-btn" onclick="mudarAba('conferencia')">&#128179; Caixa</button>
+      <button class="tab-btn" onclick="mudarAba('clientes')">&#128100; Clientes</button>
     </div>
 
     <!-- Alert Box -->
@@ -446,12 +499,14 @@
         </div>
 
         <input type="hidden" id="numComanda" value="">
+        <input type="hidden" id="idClienteSelecionado" value="">
 
         <!-- Linha 1: Cliente e Data (Data visível exclusivamente para perfil Gerencial) -->
         <div id="gridClienteData" style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px;">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label style="font-size: 11px; margin-bottom: 2px;">&#128100; Nome da Cliente:</label>
-            <input type="text" id="cliente" placeholder="Nome da cliente" style="padding: 8px 10px; font-size: 14px;">
+          <div class="form-group" style="margin-bottom: 0; position: relative;">
+            <label style="font-size: 11px; margin-bottom: 2px;">&#128100; Nome da Cliente:<span id="badgeClienteVinculado" class="badge-cli-vinculada" style="display: none;">&#10003; Cadastrada</span></label>
+            <input type="text" id="cliente" placeholder="Digite ou selecione uma cliente" autocomplete="off" style="padding: 8px 10px; font-size: 14px;" oninput="aoDigitarClienteLancamento(this.value)" onfocus="aoFocarClienteLancamento()" onblur="setTimeout(fecharDropdownClientes, 180)">
+            <div id="dropdownClientesSugestao" class="clientes-autocomplete-box"></div>
           </div>
           <div class="form-group" id="boxDataGerencial" style="margin-bottom: 0; display: none;">
             <label id="lblDataAtendimento" style="font-size: 11px; margin-bottom: 2px;">&#128197; Data: <span style="font-size: 10px; color: #16a34a; font-weight: 700;">(Gerencial)</span></label>
@@ -796,6 +851,7 @@
             <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="definirFiltroDataConf('hoje')">Hoje</button>
             <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="definirFiltroDataConf('ontem')">Ontem</button>
             <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px; color: #dc2626; border-color: #fca5a5;" onclick="abrirModalCancelarAvulso()">&#128465; Cancelar Comanda</button>
+            <button type="button" id="btnExportarNfseCaixa" class="btn btn-outline" style="display: none; padding: 5px 10px; font-size: 12px; color: #0e6251; border-color: #a3e4d7; background: #eafaf1;" onclick="abrirModalExportarNfse()">&#128196; Exportar NFS-e (Harbour)</button>
           </div>
           <div id="lblStatusFiltroConf" style="font-size: 12px; font-weight: bold; color: var(--primary);">
             Exibindo: Hoje
@@ -862,6 +918,154 @@
       </div>
     </div>
 
+    <!-- ABA 5: CADASTRO DE CLIENTES -->
+    <div id="aba-clientes" style="display: none;">
+      <div class="card">
+        <div class="card-title" style="flex-wrap: wrap; gap: 8px;">
+          <span>&#128100; Cadastro de Clientes</span>
+          <button type="button" class="btn btn-primary" style="font-size: 13px; padding: 8px 14px;" onclick="abrirModalCadastroCliente(null)">&#10133; Nova Cliente</button>
+        </div>
+        <p style="font-size: 12px; color: var(--gray-text); margin-bottom: 12px;">
+          Apelido é obrigatório e usado para busca no lançamento. CPF/CNPJ fica mascarado para profissionais e completo apenas na gerência e exportação fiscal.
+        </p>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+          <input type="text" id="buscaClientesInput" placeholder="Buscar por apelido, nome ou WhatsApp..." style="flex: 1 1 200px; padding: 9px 12px; font-size: 13px;" oninput="aoDigitarBuscaClientes()">
+          <button type="button" class="btn btn-outline" style="font-size: 12px; padding: 9px 12px;" onclick="carregarListaClientes()">&#128269; Buscar</button>
+        </div>
+
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray-text); margin-bottom: 12px; cursor: pointer;">
+          <input type="checkbox" id="chkMostrarInativas" style="width: 15px; height: 15px; margin: 0;" onchange="carregarListaClientes()">
+          <span>Mostrar clientes inativas</span>
+        </label>
+
+        <div id="listaClientesCards"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL CADASTRO / EDICAO DE CLIENTE -->
+  <div id="modalCadastroCliente" style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; overflow-y: auto; padding: 14px 0;">
+    <div style="background: #ffffff; border-radius: 16px; padding: 20px 18px; max-width: 460px; width: 94%; max-height: 92vh; overflow-y: auto; box-shadow: 0 12px 35px rgba(0,0,0,0.3); font-family: 'Inter', sans-serif;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 id="tituloModalCliente" style="color: var(--primary); font-size: 17px; font-weight: 700; margin: 0;">&#128100; Nova Cliente</h3>
+        <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;" onclick="fecharModalCadastroCliente()">&#10005;</button>
+      </div>
+
+      <input type="hidden" id="cliIdCliente" value="">
+
+      <div id="erroModalCliente" class="alert alert-error" style="font-size: 12px; padding: 9px 10px; margin-bottom: 10px;"></div>
+
+      <div id="boxAvisoSimilaresCliente" style="display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+        <div style="font-size: 12px; font-weight: 700; color: #92400e; margin-bottom: 6px;">&#9888;&#65039; Encontramos cadastro(s) parecido(s):</div>
+        <div id="listaSimilaresCliente" style="font-size: 12px; color: #78350f; margin-bottom: 8px;"></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnConfirmarSimilarCliente" class="btn" style="background: #d97706; color: #fff; font-size: 12px; padding: 7px 12px;" onclick="salvarClienteFormulario(true)">Cadastrar mesmo assim</button>
+          <button type="button" class="btn btn-outline" style="font-size: 12px; padding: 7px 12px;" onclick="esconderAvisoSimilaresCliente()">Revisar dados</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 8px;">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliApelido" style="font-size: 11px;">Apelido (obrigatório) *</label>
+          <input type="text" id="cliApelido" placeholder="Ex: Ana Silva" style="padding: 8px 10px; font-size: 13px;" oninput="esconderAvisoSimilaresCliente()">
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliCpfCnpj" style="font-size: 11px;">CPF ou CNPJ</label>
+          <input type="text" id="cliCpfCnpj" inputmode="numeric" placeholder="Opcional (11 ou 14 dígitos)" style="padding: 8px 10px; font-size: 13px;">
+          <small id="hintCliCpfProtegido" style="display: none; font-size: 10px; color: #64748b;">CPF/CNPJ já cadastrado — alteração restrita à Gerência.</small>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label for="cliNomeCompleto" style="font-size: 11px;">Nome Completo (para NFS-e)</label>
+        <input type="text" id="cliNomeCompleto" placeholder="Opcional (completar depois)" style="padding: 8px 10px; font-size: 13px;" oninput="esconderAvisoSimilaresCliente()">
+      </div>
+
+      <div class="grid-2" style="gap: 8px;">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliWhatsApp" style="font-size: 11px;">WhatsApp</label>
+          <input type="text" id="cliWhatsApp" inputmode="tel" placeholder="(00) 00000-0000" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliEmail" style="font-size: 11px;">E-mail</label>
+          <input type="email" id="cliEmail" placeholder="Opcional" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 8px;">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliCep" style="font-size: 11px;">CEP</label>
+          <input type="text" id="cliCep" inputmode="numeric" placeholder="00000-000" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliBairro" style="font-size: 11px;">Bairro</label>
+          <input type="text" id="cliBairro" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap: 8px;">
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliEndereco" style="font-size: 11px;">Endereço</label>
+          <input type="text" id="cliEndereco" placeholder="Rua / Av." style="padding: 8px 10px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="cliNumero" style="font-size: 11px;">Número</label>
+          <input type="text" id="cliNumero" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+      </div>
+
+      <div class="grid-3" style="gap: 8px;">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="cliComplemento" style="font-size: 11px;">Complemento</label>
+          <input type="text" id="cliComplemento" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="cliCidade" style="font-size: 11px;">Cidade</label>
+          <input type="text" id="cliCidade" style="padding: 8px 10px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="cliUf" style="font-size: 11px;">UF</label>
+          <input type="text" id="cliUf" maxlength="2" placeholder="SP" style="padding: 8px 10px; font-size: 13px; text-transform: uppercase;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 6px;">
+        <button type="button" id="btnSalvarCliente" class="btn btn-primary" style="flex: 1; padding: 11px;" onclick="salvarClienteFormulario(false)">&#128190; Salvar Cliente</button>
+        <button type="button" class="btn btn-outline" style="padding: 11px 14px;" onclick="fecharModalCadastroCliente()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXPORTACAO JSON NFS-E (HARBOUR) - EXCLUSIVO GERENCIAL -->
+  <div id="modalExportarNfse" style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); align-items: center; justify-content: center;">
+    <div style="background: #ffffff; border-radius: 16px; padding: 22px 18px; max-width: 390px; width: 92%; box-shadow: 0 12px 35px rgba(0,0,0,0.3); font-family: 'Inter', sans-serif;">
+      <div style="text-align: center; font-size: 30px; margin-bottom: 4px;">&#128196;</div>
+      <h3 style="color: var(--primary); font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 4px;">Exportar Dados para NFS-e</h3>
+      <p style="font-size: 12px; color: var(--gray-text); text-align: center; margin-bottom: 14px;">
+        Gera o arquivo JSON (<code>schemaVersion: 1</code>) para importação no app fiscal Harbour.
+      </p>
+
+      <div class="grid-2" style="gap: 8px; margin-bottom: 12px;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="nfseDataInicial" style="font-size: 11px;">Data Inicial</label>
+          <input type="date" id="nfseDataInicial" style="padding: 8px; font-size: 13px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="nfseDataFinal" style="font-size: 11px;">Data Final</label>
+          <input type="date" id="nfseDataFinal" style="padding: 8px; font-size: 13px;">
+        </div>
+      </div>
+
+      <div id="erroModalNfse" class="alert alert-error" style="font-size: 12px; padding: 8px 10px; margin-bottom: 10px;"></div>
+      <div id="resumoModalNfse" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px; font-size: 12px; color: #166534; margin-bottom: 12px;"></div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="btnBaixarJsonNfse" class="btn btn-success" style="flex: 1; padding: 10px;" onclick="executarExportacaoNfse()">&#11015;&#65039; Baixar JSON</button>
+        <button type="button" class="btn btn-outline" style="padding: 10px 14px;" onclick="fecharModalExportarNfse()">Fechar</button>
+      </div>
+    </div>
   </div>
 
   
@@ -910,6 +1114,9 @@
         </button>
         <button type="button" id="btnAtualizarTotaisPerfil" class="btn btn-outline" style="display: none; padding: 12px; font-size: 14px; font-weight: 600; align-items: center; justify-content: center; gap: 8px; border-color: #0e6251; color: #0e6251; background: #eafaf1;" onclick="executarAtualizacaoTotaisPlanilha()">
           <span>&#128202;</span> Atualizar Aba Totais (Planilha)
+        </button>
+        <button type="button" id="btnExportarNfsePerfil" class="btn btn-outline" style="display: none; padding: 12px; font-size: 14px; font-weight: 600; align-items: center; justify-content: center; gap: 8px; border-color: #1d4ed8; color: #1d4ed8; background: #eff6ff;" onclick="fecharModalPerfilUsuario(); abrirModalExportarNfse()">
+          <span>&#128196;</span> Exportar NFS-e (Harbour)
         </button>
         <button type="button" class="btn btn-outline" style="padding: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #fca5a5; color: #dc2626; background: #fff5f5;" onclick="fecharModalPerfilUsuario(); fazerLogout()">
           <span>&#128274;</span> Sair da Conta
@@ -1318,6 +1525,10 @@
         else if (metodo === 'alterarPinAcesso') { payload.dados = args[0]; }
         else if (metodo === 'exportarBackupDados') { }
         else if (metodo === 'atualizarTotaisSobDemanda') { }
+        else if (metodo === 'listarClientes') { payload.filtros = args[0] || {}; }
+        else if (metodo === 'salvarCliente') { payload.dados = args[0] || {}; }
+        else if (metodo === 'alterarStatusCliente') { payload.idCliente = args[0]; payload.ativo = !!args[1]; }
+        else if (metodo === 'exportarDadosNfse') { payload.dataInicial = args[0]; payload.dataFinal = args[1]; }
       }
 
       const tratarRespostaApi = function(data) {
@@ -1557,6 +1768,8 @@
       gestoraNome: '',
       formasPagamento: [],
       regrasDePara: [],
+      clientesResumo: [],
+      clientesLista: [],
       semanaAtual: 'S42',
       proximaComanda: 4570,
       comandasAbertas: [],
@@ -1609,6 +1822,8 @@
         appState.gestoraNome = '';
         appState.formasPagamento = [];
         appState.regrasDePara = [];
+        appState.clientesResumo = [];
+        appState.clientesLista = [];
         appState.comandasAbertas = [];
         appState.agendamentosHoje = [];
         appState.comandaAtualItens = [];
@@ -1619,9 +1834,19 @@
       comandaParaCancelar = null;
 
       try {
-        ['listaAgenda', 'listaComandasAbertasCards', 'tabelaExtratoCorpo', 'tabelaConferenciaCorpo'].forEach(function(id) {
+        ['listaAgenda', 'listaComandasAbertasCards', 'tabelaExtratoCorpo', 'tabelaConferenciaCorpo', 'listaClientesCards'].forEach(function(id) {
           const el = document.getElementById(id);
           if (el) el.innerHTML = '';
+        });
+        const inpIdCli = document.getElementById('idClienteSelecionado');
+        if (inpIdCli) inpIdCli.value = '';
+        const bdgCli = document.getElementById('badgeClienteVinculado');
+        if (bdgCli) bdgCli.style.display = 'none';
+        const ddCli = document.getElementById('dropdownClientesSugestao');
+        if (ddCli) { ddCli.innerHTML = ''; ddCli.style.display = 'none'; }
+        ['modalCadastroCliente', 'modalExportarNfse'].forEach(function(mid) {
+          const mel = document.getElementById(mid);
+          if (mel) mel.style.display = 'none';
         });
         ['selProfissional', 'agProfissional', 'loginExtratoProf', 'extratoProfissional'].forEach(function(id) {
           const sel = document.getElementById(id);
@@ -1923,6 +2148,9 @@
           if (appState.agendamentosHoje && appState.agendamentosHoje.length > 0) {
             renderizarAgendaHoje();
           }
+        }
+        if (Array.isArray(data.clientesResumo)) {
+          appState.clientesResumo = data.clientesResumo;
         }
         if (data.gestoraNome) {
           appState.gestoraNome = data.gestoraNome;
@@ -2283,8 +2511,12 @@
             }
           }
 
-          // Preenche cliente e serviço
+          // Preenche cliente como texto livre (sem vincular no escuro) e exibe sugestoes locais para confirmacao em 1 toque
           document.getElementById('cliente').value = cli;
+          definirVinculoCliente(null);
+          if (cli && (appState.clientesResumo || []).length > 0) {
+            mostrarSugestoesClientesLocal(cli);
+          }
           if (servicoDetectado) {
             document.getElementById('descricaoServico').value = servicoDetectado;
             const elVal = document.getElementById('valorItem');
@@ -2563,6 +2795,8 @@
         elCliente.style.background = '#f1f5f9';
         elCliente.style.cursor = 'not-allowed';
       }
+      definirVinculoCliente(c.idCliente || null);
+      fecharDropdownClientes();
 
       const barraContexto = document.getElementById('barraComandaAbertaContexto');
       const lblCliente = document.getElementById('lblComandaAbertaCliente');
@@ -2939,6 +3173,7 @@
         numComanda: numComanda,
         data: data,
         cliente: cliente,
+        idCliente: (document.getElementById('idClienteSelecionado') ? document.getElementById('idClienteSelecionado').value : ''),
         profissional: profissional,
         descricao: descricao,
         valor: valorNum,
@@ -3039,6 +3274,8 @@
         elCliente.style.background = '#ffffff';
         elCliente.style.cursor = 'text';
       }
+      definirVinculoCliente(null);
+      fecharDropdownClientes();
 
       const barraContexto = document.getElementById('barraComandaAbertaContexto');
       if (barraContexto) barraContexto.style.display = 'none';
@@ -3161,6 +3398,10 @@
       const btnTotais = document.getElementById('btnAtualizarTotaisPerfil');
       if (btnTotais) {
         btnTotais.style.display = appState.modoGerencial ? 'flex' : 'none';
+      }
+      const btnNfsePerfil = document.getElementById('btnExportarNfsePerfil');
+      if (btnNfsePerfil) {
+        btnNfsePerfil.style.display = appState.modoGerencial ? 'flex' : 'none';
       }
 
       if (modal) modal.style.display = 'flex';
@@ -4158,6 +4399,8 @@
         if (boxKpis) boxKpis.style.display = 'none';
         if (filtroInput) filtroInput.value = hojeIso;
       }
+      const btnNfseCaixa = document.getElementById('btnExportarNfseCaixa');
+      if (btnNfseCaixa) btnNfseCaixa.style.display = appState.modoGerencial ? 'inline-flex' : 'none';
     }
 
     function definirFiltroDataConf(modo) {
@@ -4678,8 +4921,9 @@
 
 
     function mudarAba(aba) {
-      ['comanda', 'abertas', 'extrato', 'conferencia'].forEach(a => {
-        document.getElementById('aba-' + a).style.display = (a === aba) ? 'block' : 'none';
+      ['comanda', 'abertas', 'extrato', 'conferencia', 'clientes'].forEach(a => {
+        const el = document.getElementById('aba-' + a);
+        if (el) el.style.display = (a === aba) ? 'block' : 'none';
       });
 
       const btns = document.querySelectorAll('.tab-btn');
@@ -4689,7 +4933,8 @@
           (aba === 'comanda' && idx === 0) ||
           (aba === 'abertas' && idx === 1) ||
           (aba === 'extrato' && idx === 2) ||
-          (aba === 'conferencia' && idx === 3)
+          (aba === 'conferencia' && idx === 3) ||
+          (aba === 'clientes' && idx === 4)
         ) {
           b.classList.add('active');
         }
@@ -4703,6 +4948,7 @@
         }
         carregarConferencia();
       }
+      if (aba === 'clientes') carregarListaClientes();
     }
 
     function mostrarAlerta(msg, sucesso) {
@@ -4859,6 +5105,388 @@
       if (boxLogin) boxLogin.style.display = 'none';
       mostrarAlerta('&#127881; Aplicativo Rose Estética instalado com sucesso!', true);
     });
+
+    // === MODULO: CLIENTES (AUTOCOMPLETE LOCAL + CADASTRO) E EXPORTACAO NFS-E ===
+    let _timerBuscaClientes = null;
+
+    function escaparHtmlTexto(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatarCpfCnpjVisual(dig) {
+      const d = String(dig || '').replace(/\D/g, '');
+      if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+      if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+      return d;
+    }
+
+    function definirVinculoCliente(idCliente) {
+      const inp = document.getElementById('idClienteSelecionado');
+      const badge = document.getElementById('badgeClienteVinculado');
+      const idNum = parseInt(String(idCliente || '').trim(), 10);
+      if (!isNaN(idNum) && idNum > 0) {
+        if (inp) inp.value = String(idNum);
+        if (badge) badge.style.display = 'inline-block';
+      } else {
+        if (inp) inp.value = '';
+        if (badge) badge.style.display = 'none';
+      }
+    }
+
+    function fecharDropdownClientes() {
+      const dd = document.getElementById('dropdownClientesSugestao');
+      if (dd) dd.style.display = 'none';
+    }
+
+    function mostrarSugestoesClientesLocal(texto) {
+      const dd = document.getElementById('dropdownClientesSugestao');
+      if (!dd) return;
+      const lista = appState.clientesResumo || [];
+      const termo = normalizarTexto(texto || '');
+      if (!termo || lista.length === 0) {
+        dd.innerHTML = '';
+        dd.style.display = 'none';
+        return;
+      }
+
+      const matches = lista.filter(function(c) {
+        return normalizarTexto(c.apelido).indexOf(termo) !== -1 ||
+               normalizarTexto(c.nomeCompleto).indexOf(termo) !== -1;
+      }).slice(0, 8);
+
+      if (matches.length === 0) {
+        dd.innerHTML = '';
+        dd.style.display = 'none';
+        return;
+      }
+
+      dd.innerHTML = '';
+      matches.forEach(function(c) {
+        const div = document.createElement('div');
+        div.className = 'clientes-autocomplete-item';
+        const sub = c.nomeCompleto ? '<span style="font-size: 11px; color: #64748b;">' + escaparHtmlTexto(c.nomeCompleto) + '</span>' : '';
+        div.innerHTML = '<strong>' + escaparHtmlTexto(c.apelido) + '</strong>' + sub;
+        div.onmousedown = function(ev) {
+          ev.preventDefault();
+          selecionarClienteSugestao(c.id, c.apelido);
+        };
+        dd.appendChild(div);
+      });
+      dd.style.display = 'block';
+    }
+
+    function aoDigitarClienteLancamento(val) {
+      // Editar o nome a mao sempre quebra o vinculo com o ID_Cliente anterior
+      definirVinculoCliente(null);
+      const elCli = document.getElementById('cliente');
+      if (elCli && elCli.readOnly) return;
+      mostrarSugestoesClientesLocal(val);
+    }
+
+    function aoFocarClienteLancamento() {
+      const elCli = document.getElementById('cliente');
+      if (!elCli || elCli.readOnly) return;
+      if (elCli.value && elCli.value.trim()) {
+        mostrarSugestoesClientesLocal(elCli.value);
+      }
+    }
+
+    function selecionarClienteSugestao(id, apelido) {
+      const elCli = document.getElementById('cliente');
+      if (elCli) elCli.value = apelido;
+      definirVinculoCliente(id);
+      fecharDropdownClientes();
+    }
+
+    function aoDigitarBuscaClientes() {
+      if (_timerBuscaClientes) clearTimeout(_timerBuscaClientes);
+      _timerBuscaClientes = setTimeout(carregarListaClientes, 260);
+    }
+
+    function carregarListaClientes() {
+      const container = document.getElementById('listaClientesCards');
+      if (!container) return;
+      container.innerHTML = '<p style="color: var(--gray-text); text-align: center; padding: 14px;">Carregando clientes...</p>';
+
+      const termo = (document.getElementById('buscaClientesInput') || {}).value || '';
+      const incluirInativas = !!((document.getElementById('chkMostrarInativas') || {}).checked);
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          const lista = (res && Array.isArray(res.clientes)) ? res.clientes : [];
+          appState.clientesLista = lista;
+          renderizarListaClientes(lista);
+        })
+        .withFailureHandler(function(err) {
+          container.innerHTML = '<p style="color: #dc2626; text-align: center; padding: 14px;">Erro ao carregar clientes: ' + escaparHtmlTexto(err.message || err) + '</p>';
+        })
+        .listarClientes({ termo: termo, incluirInativas: incluirInativas });
+    }
+
+    function renderizarListaClientes(lista) {
+      const container = document.getElementById('listaClientesCards');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (!lista || lista.length === 0) {
+        container.innerHTML = '<p style="color: var(--gray-text); text-align: center; padding: 18px;">Nenhuma cliente encontrada.</p>';
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      lista.forEach(function(c) {
+        const card = document.createElement('div');
+        card.className = 'cliente-card' + (c.ativo ? '' : ' inativa');
+
+        const docExibicao = appState.modoGerencial
+          ? (c.cpfCnpj ? formatarCpfCnpjVisual(c.cpfCnpj) : 'Não informado')
+          : (c.cpfCnpjMascarado || 'Não informado');
+
+        const badges = [];
+        if (!c.nomeCompleto || !c.temCpfCnpj) {
+          badges.push('<span style="background: #fef3c7; color: #92400e; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 700;">Cadastro incompleto</span>');
+        }
+        if (!c.ativo) {
+          badges.push('<span style="background: #e2e8f0; color: #475569; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 700;">Inativa</span>');
+        }
+
+        const btnStatus = appState.modoGerencial
+          ? `<button type="button" class="btn btn-outline" style="padding: 5px 9px; font-size: 11px; color: ${c.ativo ? '#dc2626' : '#16a34a'}; border-color: ${c.ativo ? '#fca5a5' : '#86efac'};" onclick="alternarStatusClienteUi(${c.idCliente}, ${c.ativo ? 'false' : 'true'})">${c.ativo ? 'Inativar' : 'Reativar'}</button>`
+          : '';
+
+        card.innerHTML = `
+          <div style="flex: 1 1 200px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
+              <strong style="font-size: 15px; color: var(--primary-dark);">${escaparHtmlTexto(c.apelido)}</strong>
+              ${badges.join(' ')}
+            </div>
+            ${c.nomeCompleto ? '<div style="font-size: 12px; color: var(--dark); margin-bottom: 2px;">' + escaparHtmlTexto(c.nomeCompleto) + '</div>' : ''}
+            <div style="font-size: 11.5px; color: var(--gray-text);">
+              CPF/CNPJ: <strong>${escaparHtmlTexto(docExibicao)}</strong>
+              ${c.whatsapp ? ' &bull; Whats: ' + escaparHtmlTexto(c.whatsapp) : ''}
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 11px;" onclick="abrirModalCadastroCliente(${c.idCliente})">&#9998; Editar</button>
+            ${btnStatus}
+          </div>
+        `;
+        frag.appendChild(card);
+      });
+      container.appendChild(frag);
+    }
+
+    function esconderAvisoSimilaresCliente() {
+      const box = document.getElementById('boxAvisoSimilaresCliente');
+      if (box) box.style.display = 'none';
+    }
+
+    function abrirModalCadastroCliente(idCliente) {
+      const modal = document.getElementById('modalCadastroCliente');
+      const titulo = document.getElementById('tituloModalCliente');
+      const erro = document.getElementById('erroModalCliente');
+      const hintCpf = document.getElementById('hintCliCpfProtegido');
+      const inpCpf = document.getElementById('cliCpfCnpj');
+      if (erro) erro.style.display = 'none';
+      esconderAvisoSimilaresCliente();
+
+      let c = null;
+      if (idCliente) {
+        c = (appState.clientesLista || []).find(function(x) { return Number(x.idCliente) === Number(idCliente); }) || null;
+      }
+
+      if (titulo) titulo.innerHTML = c ? '&#9998; Editar Cliente #' + c.idCliente : '&#128100; Nova Cliente';
+      document.getElementById('cliIdCliente').value = c ? String(c.idCliente) : '';
+      document.getElementById('cliApelido').value = c ? (c.apelido || '') : '';
+      document.getElementById('cliNomeCompleto').value = c ? (c.nomeCompleto || '') : '';
+      document.getElementById('cliWhatsApp').value = c ? (c.whatsapp || '') : '';
+      document.getElementById('cliEmail').value = c ? (c.email || '') : '';
+      document.getElementById('cliCep').value = c ? (c.cep || '') : '';
+      document.getElementById('cliBairro').value = c ? (c.bairro || '') : '';
+      document.getElementById('cliEndereco').value = c ? (c.endereco || '') : '';
+      document.getElementById('cliNumero').value = c ? (c.numero || '') : '';
+      document.getElementById('cliComplemento').value = c ? (c.complemento || '') : '';
+      document.getElementById('cliCidade').value = c ? (c.cidade || '') : '';
+      document.getElementById('cliUf').value = c ? (c.uf || '') : '';
+
+      if (inpCpf) {
+        if (c && !appState.modoGerencial && c.temCpfCnpj) {
+          inpCpf.value = c.cpfCnpjMascarado || '***';
+          inpCpf.disabled = true;
+          inpCpf.style.background = '#f1f5f9';
+          if (hintCpf) hintCpf.style.display = 'block';
+        } else {
+          inpCpf.value = c ? (appState.modoGerencial ? (c.cpfCnpj || '') : '') : '';
+          inpCpf.disabled = false;
+          inpCpf.style.background = '#fff';
+          if (hintCpf) hintCpf.style.display = 'none';
+        }
+      }
+
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function fecharModalCadastroCliente() {
+      const modal = document.getElementById('modalCadastroCliente');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function salvarClienteFormulario(confirmarSimilar) {
+      const erro = document.getElementById('erroModalCliente');
+      const btn = document.getElementById('btnSalvarCliente');
+      const inpCpf = document.getElementById('cliCpfCnpj');
+      if (erro) erro.style.display = 'none';
+
+      const payload = {
+        idCliente: document.getElementById('cliIdCliente').value || '',
+        apelido: (document.getElementById('cliApelido').value || '').trim(),
+        nomeCompleto: (document.getElementById('cliNomeCompleto').value || '').trim(),
+        cpfCnpj: (inpCpf && !inpCpf.disabled) ? (inpCpf.value || '').trim() : '',
+        whatsapp: (document.getElementById('cliWhatsApp').value || '').trim(),
+        email: (document.getElementById('cliEmail').value || '').trim(),
+        cep: (document.getElementById('cliCep').value || '').trim(),
+        bairro: (document.getElementById('cliBairro').value || '').trim(),
+        endereco: (document.getElementById('cliEndereco').value || '').trim(),
+        numero: (document.getElementById('cliNumero').value || '').trim(),
+        complemento: (document.getElementById('cliComplemento').value || '').trim(),
+        cidade: (document.getElementById('cliCidade').value || '').trim(),
+        uf: (document.getElementById('cliUf').value || '').trim().toUpperCase(),
+        confirmarSimilar: confirmarSimilar === true
+      };
+
+      if (!payload.apelido) {
+        if (erro) { erro.innerText = 'O campo Apelido é obrigatório.'; erro.style.display = 'block'; }
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.innerText = 'Salvando...'; }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '&#128190; Salvar Cliente'; }
+          if (res && res.status === 'aviso_similar') {
+            const box = document.getElementById('boxAvisoSimilaresCliente');
+            const lst = document.getElementById('listaSimilaresCliente');
+            if (lst) {
+              lst.innerHTML = (res.similares || []).map(function(s) {
+                return '<div>&bull; <strong>' + escaparHtmlTexto(s.apelido) + '</strong>' +
+                  (s.nomeCompleto ? ' (' + escaparHtmlTexto(s.nomeCompleto) + ')' : '') +
+                  (s.cpfCnpjMascarado ? ' &mdash; ' + escaparHtmlTexto(s.cpfCnpjMascarado) : '') +
+                  (s.ativo ? '' : ' <em>[Inativa]</em>') + '</div>';
+              }).join('');
+            }
+            if (box) box.style.display = 'block';
+            return;
+          }
+          if (res && Array.isArray(res.clientesResumo)) {
+            appState.clientesResumo = res.clientesResumo;
+          }
+          fecharModalCadastroCliente();
+          mostrarAlerta((res && res.mensagem) || 'Cliente salva com sucesso!', true);
+          carregarListaClientes();
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '&#128190; Salvar Cliente'; }
+          if (erro) { erro.innerText = err.message || 'Erro ao salvar cliente.'; erro.style.display = 'block'; }
+        })
+        .salvarCliente(payload);
+    }
+
+    function alternarStatusClienteUi(idCliente, ativo) {
+      const acaoTxt = ativo ? 'reativar' : 'inativar';
+      if (!confirm('Deseja ' + acaoTxt + ' esta cliente?')) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && Array.isArray(res.clientesResumo)) {
+            appState.clientesResumo = res.clientesResumo;
+          }
+          mostrarAlerta((res && res.mensagem) || 'Status atualizado.', true);
+          carregarListaClientes();
+        })
+        .withFailureHandler(tratarErro)
+        .alterarStatusCliente(idCliente, ativo);
+    }
+
+    function abrirModalExportarNfse() {
+      if (!appState.modoGerencial) {
+        mostrarAlerta('Acesso restrito ao perfil Gerencial.', false);
+        return;
+      }
+      const hoje = getHojeIso();
+      const primDiaMes = hoje.substring(0, 8) + '01';
+      const elIni = document.getElementById('nfseDataInicial');
+      const elFim = document.getElementById('nfseDataFinal');
+      if (elIni && !elIni.value) elIni.value = primDiaMes;
+      if (elFim && !elFim.value) elFim.value = hoje;
+      const erro = document.getElementById('erroModalNfse');
+      const resumo = document.getElementById('resumoModalNfse');
+      if (erro) erro.style.display = 'none';
+      if (resumo) resumo.style.display = 'none';
+      const modal = document.getElementById('modalExportarNfse');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function fecharModalExportarNfse() {
+      const modal = document.getElementById('modalExportarNfse');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function executarExportacaoNfse() {
+      const dtIni = (document.getElementById('nfseDataInicial') || {}).value || '';
+      const dtFim = (document.getElementById('nfseDataFinal') || {}).value || '';
+      const erro = document.getElementById('erroModalNfse');
+      const resumoBox = document.getElementById('resumoModalNfse');
+      const btn = document.getElementById('btnBaixarJsonNfse');
+      if (erro) erro.style.display = 'none';
+      if (resumoBox) resumoBox.style.display = 'none';
+
+      if (!dtIni || !dtFim || dtIni > dtFim) {
+        if (erro) { erro.innerText = 'Informe um período válido (data inicial <= data final).'; erro.style.display = 'block'; }
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.innerText = 'Exportando...'; }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '&#11015;&#65039; Baixar JSON'; }
+          if (!res || !res.payload) {
+            if (erro) { erro.innerText = 'Resposta inesperada do servidor.'; erro.style.display = 'block'; }
+            return;
+          }
+          const jsonText = JSON.stringify(res.payload, null, 2);
+          const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = res.nomeArquivo || 'rose-nfse-export.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+
+          const r = res.payload.resumo || {};
+          if (resumoBox) {
+            resumoBox.innerHTML =
+              '<strong>&#9989; Arquivo gerado:</strong> ' + escaparHtmlTexto(a.download) + '<br>' +
+              'Comandas finalizadas: <strong>' + (r.totalComandasFinalizadas || 0) + '</strong> (' + (r.totalItensFinalizados || 0) + ' itens)<br>' +
+              'Clientes vinculadas: <strong>' + (r.totalClientesVinculadas || 0) + '</strong><br>' +
+              'Comandas canceladas: <strong>' + (r.totalComandasCanceladas || 0) + '</strong><br>' +
+              'Total bruto: <strong>' + formatarMoedaPt(r.valorTotalBruto || 0) + '</strong>';
+            resumoBox.style.display = 'block';
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '&#11015;&#65039; Baixar JSON'; }
+          if (erro) { erro.innerText = err.message || 'Erro ao exportar dados.'; erro.style.display = 'block'; }
+        })
+        .exportarDadosNfse(dtIni, dtFim);
+    }
 
     // Verificacao imediata no carregamento da pagina (cobre iPhone / Safari e navegadores em geral)
     window.addEventListener('load', () => {
