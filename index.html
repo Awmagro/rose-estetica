@@ -4408,15 +4408,22 @@
     }
 
     function alternarConf(idRegistro, checked, numComanda) {
-      const numComStr = String(numComanda || '').trim();
+      let numComStr = String(numComanda || '').trim();
+      const idStr = String(idRegistro === undefined || idRegistro === null ? '' : idRegistro).trim();
 
-      // 1. Atualiza no cache local todas as linhas dessa comanda (ou pelo id)
+      // 1. Atualiza no cache local apenas as linhas da comanda alvo (ID serve apenas para resolver numComanda se omitido)
       if (cacheConferencia && cacheConferencia.linhas) {
-        cacheConferencia.linhas.forEach(item => {
-          if ((numComStr && String(item.numComanda) === numComStr) || String(item.id) === String(idRegistro)) {
-            item.conferido = checked;
-          }
-        });
+        if (!numComStr && idStr) {
+          const encontrado = cacheConferencia.linhas.find(item => String(item.id || '').trim() === idStr && String(item.numComanda || '').trim());
+          if (encontrado) numComStr = String(encontrado.numComanda).trim();
+        }
+        if (numComStr) {
+          cacheConferencia.linhas.forEach(item => {
+            if (String(item.numComanda || '').trim() === numComStr) {
+              item.conferido = checked;
+            }
+          });
+        }
       }
 
       // 2. Sincroniza visualmente todos os checkboxes da mesma comanda na tela
