@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rose-estetica-pwa-v38';
+const CACHE_NAME = 'rose-estetica-pwa-v39';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -30,8 +30,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  // Requisicoes para a API do Google Script ou nao-GET vao direto para a rede
-  if (url.includes('script.google.com') || event.request.method !== 'GET') {
+  // Requisicoes para a API do Google Script, ViaCEP ou nao-GET vao direto para a rede
+  if (url.includes('script.google.com') || url.includes('viacep.com.br') || event.request.method !== 'GET') {
     return;
   }
 

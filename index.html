@@ -997,7 +997,8 @@
       <div class="grid-2" style="gap: 8px;">
         <div class="form-group" style="margin-bottom: 8px;">
           <label for="cliCep" style="font-size: 11px;">CEP</label>
-          <input type="text" id="cliCep" inputmode="numeric" placeholder="00000-000" style="padding: 8px 10px; font-size: 13px;">
+          <input type="text" id="cliCep" inputmode="numeric" maxlength="9" placeholder="00000-000" style="padding: 8px 10px; font-size: 13px;" oninput="aoDigitarCepCliente(this)" onblur="aoSairCepCliente(this)">
+          <small id="hintCliCepStatus" style="display: none; font-size: 10.5px; margin-top: 3px;"></small>
         </div>
         <div class="form-group" style="margin-bottom: 8px;">
           <label for="cliBairro" style="font-size: 11px;">Bairro</label>
@@ -1848,6 +1849,8 @@
           const mel = document.getElementById(mid);
           if (mel) mel.style.display = 'none';
         });
+        if (typeof abortarConsultaCepCliente === 'function') abortarConsultaCepCliente();
+        if (typeof definirAvisoCepCliente === 'function') definirAvisoCepCliente('', '');
         ['selProfissional', 'agProfissional', 'loginExtratoProf', 'extratoProfissional'].forEach(function(id) {
           const sel = document.getElementById(id);
           if (sel) sel.innerHTML = '';
@@ -5108,6 +5111,122 @@
 
     // === MODULO: CLIENTES (AUTOCOMPLETE LOCAL + CADASTRO) E EXPORTACAO NFS-E ===
     let _timerBuscaClientes = null;
+    let _ultimoCepConsultado = '';
+    let _cepAbortController = null;
+
+    function formatarCepVisual(val) {
+      const d = String(val === undefined || val === null ? '' : val).replace(/\D/g, '').slice(0, 8);
+      if (d.length > 5) return d.slice(0, 5) + '-' + d.slice(5);
+      return d;
+    }
+
+    function definirAvisoCepCliente(msg, tipo) {
+      const el = document.getElementById('hintCliCepStatus');
+      if (!el) return;
+      if (!msg) {
+        el.innerText = '';
+        el.style.display = 'none';
+        return;
+      }
+      el.innerText = msg;
+      if (tipo === 'sucesso') el.style.color = '#15803d';
+      else if (tipo === 'aviso') el.style.color = '#b45309';
+      else el.style.color = '#64748b';
+      el.style.display = 'block';
+    }
+
+    function abortarConsultaCepCliente() {
+      if (_cepAbortController) {
+        try { _cepAbortController.abort(); } catch (e) {}
+        _cepAbortController = null;
+      }
+    }
+
+    function aoDigitarCepCliente(input) {
+      if (!input) return;
+      input.value = formatarCepVisual(input.value);
+      const limpo = input.value.replace(/\D/g, '');
+      if (limpo.length < 8) {
+        _ultimoCepConsultado = '';
+        abortarConsultaCepCliente();
+        definirAvisoCepCliente('', '');
+        return;
+      }
+      if (limpo.length === 8 && limpo !== _ultimoCepConsultado) {
+        consultarViaCepCliente(limpo);
+      }
+    }
+
+    function aoSairCepCliente(input) {
+      if (!input) return;
+      input.value = formatarCepVisual(input.value);
+      const limpo = input.value.replace(/\D/g, '');
+      if (limpo.length === 0) {
+        definirAvisoCepCliente('', '');
+        return;
+      }
+      if (limpo.length < 8) {
+        definirAvisoCepCliente('CEP incompleto (8 dígitos). Você pode preencher o endereço manualmente.', 'aviso');
+        return;
+      }
+      if (limpo !== _ultimoCepConsultado) {
+        consultarViaCepCliente(limpo);
+      }
+    }
+
+    function consultarViaCepCliente(cepLimpo) {
+      if (!/^\d{8}$/.test(cepLimpo)) {
+        definirAvisoCepCliente('CEP inválido. Você pode preencher o endereço manualmente.', 'aviso');
+        return Promise.resolve(false);
+      }
+      abortarConsultaCepCliente();
+      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      _cepAbortController = controller;
+      const timeoutId = controller ? setTimeout(function() { controller.abort(); }, 5000) : null;
+      _ultimoCepConsultado = cepLimpo;
+      definirAvisoCepCliente('Buscando CEP...', 'info');
+
+      return fetch('https://viacep.com.br/ws/' + cepLimpo + '/json/', controller ? { signal: controller.signal } : undefined)
+        .then(function(resp) {
+          if (timeoutId) clearTimeout(timeoutId);
+          if (_cepAbortController === controller) _cepAbortController = null;
+          if (!resp || !resp.ok) throw new Error('HTTP error');
+          return resp.json();
+        })
+        .then(function(data) {
+          const inpCep = document.getElementById('cliCep');
+          const atual = inpCep ? String(inpCep.value || '').replace(/\D/g, '') : cepLimpo;
+          if (atual !== cepLimpo) return false;
+
+          if (!data || data.erro === true || data.erro === 'true') {
+            _ultimoCepConsultado = '';
+            definirAvisoCepCliente('CEP não encontrado. Preencha o endereço manualmente.', 'aviso');
+            return false;
+          }
+
+          const preencherSeVazio = function(id, val) {
+            const el = document.getElementById(id);
+            if (!el || String(el.value || '').trim() !== '') return;
+            const novo = String(val || '').trim();
+            if (novo) el.value = novo;
+          };
+
+          preencherSeVazio('cliEndereco', data.logradouro);
+          preencherSeVazio('cliBairro', data.bairro);
+          preencherSeVazio('cliCidade', data.localidade);
+          preencherSeVazio('cliUf', String(data.uf || '').trim().toUpperCase());
+
+          definirAvisoCepCliente('Endereço preenchido pelo CEP (campos já digitados foram mantidos).', 'sucesso');
+          return true;
+        })
+        .catch(function() {
+          if (timeoutId) clearTimeout(timeoutId);
+          if (_cepAbortController === controller) _cepAbortController = null;
+          _ultimoCepConsultado = '';
+          definirAvisoCepCliente('Não foi possível consultar o CEP agora. Preencha o endereço manualmente.', 'aviso');
+          return false;
+        });
+    }
 
     function escaparHtmlTexto(str) {
       return String(str === undefined || str === null ? '' : str)
@@ -5306,7 +5425,10 @@
       document.getElementById('cliNomeCompleto').value = c ? (c.nomeCompleto || '') : '';
       document.getElementById('cliWhatsApp').value = c ? (c.whatsapp || '') : '';
       document.getElementById('cliEmail').value = c ? (c.email || '') : '';
-      document.getElementById('cliCep').value = c ? (c.cep || '') : '';
+      document.getElementById('cliCep').value = c ? formatarCepVisual(c.cep || '') : '';
+      abortarConsultaCepCliente();
+      definirAvisoCepCliente('', '');
+      _ultimoCepConsultado = (c && c.cep) ? String(c.cep).replace(/\D/g, '') : '';
       document.getElementById('cliBairro').value = c ? (c.bairro || '') : '';
       document.getElementById('cliEndereco').value = c ? (c.endereco || '') : '';
       document.getElementById('cliNumero').value = c ? (c.numero || '') : '';
@@ -5332,6 +5454,8 @@
     }
 
     function fecharModalCadastroCliente() {
+      abortarConsultaCepCliente();
+      definirAvisoCepCliente('', '');
       const modal = document.getElementById('modalCadastroCliente');
       if (modal) modal.style.display = 'none';
     }
