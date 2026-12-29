@@ -3113,7 +3113,7 @@
     }
 
     function clicarAlternarModo() {
-      if (appState.modoGerencial) {
+      if (appState.modoGerencial || appState.profissionalLogada) {
         abrirModalPerfilUsuario();
       } else {
         abrirModalPin();
@@ -3151,6 +3151,11 @@
 
       if (selWpp) {
         selWpp.value = localStorage.getItem('rose_preferencia_whatsapp') || 'perguntar';
+      }
+
+      const boxWpp = document.getElementById('boxConfigWhatsAppPerfil');
+      if (boxWpp) {
+        boxWpp.style.display = appState.modoGerencial ? 'block' : 'none';
       }
 
       const btnTotais = document.getElementById('btnAtualizarTotaisPerfil');
